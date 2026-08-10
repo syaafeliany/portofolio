@@ -19,22 +19,22 @@ const About = () => {
     {
       icon: <Code className="h-8 w-8" />,
       title: "Frontend Development",
-      description: "React, Next.js, TypeScript, Tailwind CSS",
+      description: "JavaScript, TypeScript, React.js, Next.js, HTML5, CSS3, Tailwind CSS, React Router, Context API, Vite",
     },
     {
       icon: <Zap className="h-8 w-8" />,
       title: "Backend Development",
-      description: "Node.js, Express, PostgreSQL, MongoDB",
+      description: "Python, FastAPI, REST API design, SQLAlchemy, PostgreSQL (Supabase), JWT Authentication",
     },
     {
       icon: <Palette className="h-8 w-8" />,
       title: "UI/UX Design",
-      description: "Figma, Adobe XD, Responsive Design, Canva",
+      description: "Figma (UI/UX design & design systems), social media & event visual design",
     },
     {
       icon: <Users className="h-8 w-8" />,
-      title: "Collaboration",
-      description: "Git, Agile, Team Leadership, Communication",
+      title: "Tools & Others",
+      description: "Git/GitHub, Vercel, Generative AI tools for development (IBM Granite, prompt engineering)",
     },
   ]
 
@@ -75,8 +75,7 @@ const About = () => {
             About Me
           </h2>
           <p className="text-lg text-[#CEE0F4] max-w-3xl mx-auto font-[var(--font-dm-sans)] text-pretty">
-            I am an Informatics student at President University with a strong interest in web development and UI/UX design. 
-            I enjoy turning ideas into functional and user-friendly digital solutions.
+            Informatics undergraduate with a concentration in Artificial Intelligence at President University, with hands-on experience building React/Next.js web applications and FastAPI backends, plus exposure to applied generative AI tools.
           </p>
         </motion.div>
 
@@ -103,9 +102,9 @@ const About = () => {
                 My Journey
               </h3>
               <p className="text-[#859FC0] mb-4 font-[var(--font-dm-sans)]">
-                I started my journey in Informatics at President University, where I explored web development and UI/UX design. 
-                During my studies, I worked on projects such as an Online Education platform, JagaD’s Coffee web, and Klik Klik Coddoc as MTDD/design. 
-                These experiences strengthened my skills in front-end development, UI design, and project leadership.
+                I started my journey in Informatics at President University with a concentration in Artificial Intelligence, where I explored web development, backend systems, and UI/UX design. 
+                During my studies, I worked on projects including SafetyVision (an AI capstone project for workplace hazard detection using FastAPI and Next.js), led the Jagad's Coffee web rebuild as Project Manager, and contributed as part of the MTDD team designing visual content for community engagement projects. 
+                These experiences strengthened my skills in fullstack development, AI integration, UI design, and project leadership.
               </p>
             </div>
           </motion.div>

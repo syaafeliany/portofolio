@@ -1,67 +1,217 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+@theme {
+  /* Colors */
+  --color-abyss-navy: #17202e;
+  --color-tide-card: #202a3e;
+  --color-spectral-cyan: #6ae4ff;
+  --color-bone-white: #ffffff;
+  --color-carbon-black: #000000;
+  --color-fog-gray: #cdd0d6;
+  --color-horizon-glow: #298acb;
+  --color-yield-gradient: #00d1ff;
+
+  /* Typography — Font Families */
+  --font-lexend: 'Lexend', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-source-sans-pro: 'Source Sans Pro', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+  /* Typography — Scale */
+  --text-caption: 12px;
+  --leading-caption: 1.33;
+  --tracking-caption: -0.43px;
+  --text-body-sm: 14px;
+  --leading-body-sm: 1.43;
+  --tracking-body-sm: -0.5px;
+  --text-body: 16px;
+  --leading-body: 1.5;
+  --tracking-body: -0.58px;
+  --text-body-lg: 18px;
+  --leading-body-lg: 1.57;
+  --tracking-body-lg: -0.65px;
+  --text-subheading: 22px;
+  --leading-subheading: 1.36;
+  --tracking-subheading: -0.79px;
+  --text-heading-sm: 28px;
+  --leading-heading-sm: 1.2;
+  --tracking-heading-sm: -1.01px;
+  --text-heading: 36px;
+  --leading-heading: 1.2;
+  --tracking-heading: -1.3px;
+  --text-heading-lg: 56px;
+  --leading-heading-lg: 1.2;
+  --tracking-heading-lg: -2.02px;
+  --text-display: 100px;
+  --leading-display: 1;
+  --tracking-display: -3.6px;
+
+  /* Spacing */
+  --spacing-4: 4px;
+  --spacing-8: 8px;
+  --spacing-12: 12px;
+  --spacing-16: 16px;
+  --spacing-20: 20px;
+  --spacing-24: 24px;
+  --spacing-28: 28px;
+  --spacing-40: 40px;
+  --spacing-52: 52px;
+  --spacing-60: 60px;
+  --spacing-80: 80px;
+  --spacing-120: 120px;
+  --spacing-136: 136px;
+
+  /* Border Radius */
+  --radius-md: 4px;
+  --radius-lg: 8px;
+  --radius-xl: 15px;
+  --radius-3xl: 24px;
+  --radius-full: 80px;
+
+  /* Layout */
+  --page-max-width: 1200px;
+}
+
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 47.4% 11.2%;
+    --background: #17202e;
+    --foreground: #ffffff;
 
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 47.4% 11.2%;
+    --card: #202a3e;
+    --card-foreground: #ffffff;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 222.2 47.4% 11.2%;
+    --popover: #202a3e;
+    --popover-foreground: #ffffff;
 
-    --primary: 215.4 16.3% 46.9%;
-    --primary-foreground: 210 40% 98%;
+    --primary: #ffffff;
+    --primary-foreground: #000000;
 
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
+    --secondary: #202a3e;
+    --secondary-foreground: #ffffff;
 
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    --muted: #202a3e;
+    --muted-foreground: #cdd0d6;
 
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
+    --accent: #6ae4ff;
+    --accent-foreground: #17202e;
 
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive: #ff6b6b;
+    --destructive-foreground: #ffffff;
 
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 215.4 16.3% 46.9%;
+    --border: #000000;
+    --input: #000000;
+    --ring: #6ae4ff;
 
-    --radius: 0.5rem;
+    --radius: 0.25rem;
   }
 
-  .dark {
-    --background: 222.2 47.4% 11.2%;
-    --foreground: 210 40% 98%;
+  html {
+    scroll-behavior: smooth;
+  }
 
-    --card: 222.2 47.4% 11.2%;
-    --card-foreground: 210 40% 98%;
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-lexend);
+    letter-spacing: -0.036em;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
 
-    --popover: 222.2 47.4% 11.2%;
-    --popover-foreground: 210 40% 98%;
+  ::selection {
+    background-color: rgba(106, 228, 255, 0.3);
+    color: #ffffff;
+  }
 
-    --primary: 210 40% 98%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 85.7% 97.3%;
-
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 212.7 26.8% 83.9%;
+  /* Custom scrollbar — terminal feel */
+  ::-webkit-scrollbar {
+    width: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #17202e;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #202a3e;
+    border: 1px solid #000000;
+    border-radius: 80px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #2a3650;
   }
 }
 
+@layer utilities {
+  /* Horizon glow — radial bloom used behind hero-level content */
+  .bg-horizon-glow {
+    background-image: radial-gradient(circle, rgb(8, 33, 143) 40%, rgb(41, 138, 203) 100%);
+  }
+
+  /* Yield gradient — teal-to-cyan sweep, background only */
+  .bg-yield-gradient {
+    background-image: linear-gradient(73.6deg, rgb(52, 237, 179) 2.11%, rgb(0, 209, 255));
+  }
+
+  .text-yield-gradient {
+    background-image: linear-gradient(73.6deg, rgb(52, 237, 179) 2.11%, rgb(0, 209, 255));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* Hairline card — the only card chrome in the system */
+  .hairline-card {
+    background-color: #202a3e;
+    border: 1px solid #000000;
+    border-radius: 15px;
+  }
+
+  /* Ambient bloom drift — keeps the hero from feeling static */
+  .animate-bloom-drift {
+    animation: bloom-drift 14s ease-in-out infinite alternate;
+  }
+
+  @keyframes bloom-drift {
+    0% {
+      transform: translate3d(0, 0, 0) scale(1);
+      opacity: 0.55;
+    }
+    50% {
+      transform: translate3d(3%, 2%, 0) scale(1.08);
+      opacity: 0.75;
+    }
+    100% {
+      transform: translate3d(-2%, -1%, 0) scale(1.04);
+      opacity: 0.6;
+    }
+  }
+
+  /* Subtle grid overlay — terminal readout texture */
+  .terminal-grid {
+    background-image:
+      linear-gradient(rgba(106, 228, 255, 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(106, 228, 255, 0.04) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+
+  /* Pulse dot — the "Available" status signal */
+  .pulse-dot {
+    position: relative;
+  }
+  .pulse-dot::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    border-radius: 9999px;
+    background-color: rgba(106, 228, 255, 0.4);
+    animation: pulse-ring 2s ease-out infinite;
+  }
+  @keyframes pulse-ring {
+    0% {
+      transform: scale(0.8);
+      opacity: 0.7;
+    }
+    100% {
+      transform: scale(2.2);
+      opacity: 0;
+    }
+  }
+}

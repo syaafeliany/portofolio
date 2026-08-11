@@ -1,13 +1,15 @@
 "use client"
 
-
 import { useState, useEffect } from "react"
 import { motion } from "framer-motion"
-import { Mail, Phone, MapPin, Send } from "lucide-react"
-import { Card, CardContent } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
+import {
+  Mail,
+  Phone,
+  MapPin,
+  Send,
+  ArrowUpRight,
+  MessageSquare,
+} from "lucide-react"
 import AOS from "aos"
 
 const Contact = () => {
@@ -27,9 +29,7 @@ const Contact = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault()
-    // Handle form submission here
     console.log("Form submitted:", formData)
-    // Reset form
     setFormData({ name: "", email: "", message: "" })
   }
 
@@ -42,161 +42,224 @@ const Contact = () => {
 
   const contactInfo = [
     {
-      icon: <Mail className="h-6 w-6" />,
+      icon: Mail,
       title: "Email",
       value: "anugerahfeliany@gmail.com",
       href: "mailto:anugerahfeliany@gmail.com",
     },
     {
-      icon: <Phone className="h-6 w-6" />,
+      icon: Phone,
       title: "Phone",
       value: "+62 822 1399 6898",
       href: "tel:+6282213996898",
     },
+    {
+      icon: MapPin,
+      title: "Location",
+      value: "Jakarta, Indonesia",
+      href: null,
+    },
   ]
 
+  const inputClass =
+    "w-full bg-[#17202e] border border-black rounded-[4px] px-3 py-2.5 text-[14px] text-white placeholder:text-[#cdd0d6]/50 outline-none focus:border-[#6ae4ff] transition-colors"
+
   return (
-    <section id="contact" className="py-20 bg-[#193060]">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+    <section id="contact" className="relative py-[80px] bg-[#17202e] overflow-hidden">
+      <div className="absolute top-[10%] left-[-15%] w-[55vw] h-[55vh] bg-horizon-glow opacity-15 blur-[120px] pointer-events-none" aria-hidden="true" />
+
+      <div className="relative mx-auto max-w-[1440px] w-full px-5 sm:px-8 lg:px-12">
+        {/* Section heading */}
         <motion.div
-          initial={{ opacity: 0, y: 50 }}
+          initial={{ opacity: 0, y: 40 }}
           whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8 }}
           viewport={{ once: true }}
-          className="text-center mb-16"
+          className="mb-16 max-w-[680px]"
         >
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-[#315381] mb-6 font-[var(--font-space-grotesk)]">
-            Get In Touch
+          <div className="inline-flex items-center gap-2 mb-5">
+            <MessageSquare className="h-4 w-4 text-[#6ae4ff]" strokeWidth={2} />
+            <span
+              className="text-[12px] uppercase tracking-wider text-[#6ae4ff]"
+              style={{ fontFamily: "var(--font-source-sans-pro)" }}
+            >
+              Contact
+            </span>
+          </div>
+          <h2
+            className="text-[28px] sm:text-[36px] lg:text-[56px] font-bold text-white tracking-[-0.036em] leading-[1.2] mb-5"
+            style={{ fontFamily: "var(--font-lexend)" }}
+          >
+            Open a <span className="text-[#6ae4ff]">channel</span>.
           </h2>
-          <p className="text-lg text-[#CEE0F4] max-w-3xl mx-auto font-[var(--font-dm-sans)] text-pretty">
-            I always open to discussing new opportunities, interesting projects, or just having a chat about
-            technology.
+          <p
+            className="text-[16px] sm:text-[18px] text-[#cdd0d6] leading-[1.57] tracking-[-0.036em]"
+            style={{ fontFamily: "var(--font-lexend)" }}
+          >
+            Always open to discussing new opportunities, interesting projects, or
+            just a chat about technology.
           </p>
         </motion.div>
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
-          {/* Contact Information */}
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* Contact info column */}
           <motion.div
-            initial={{ opacity: 0, x: -50 }}
+            initial={{ opacity: 0, x: -40 }}
             whileInView={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.8 }}
             viewport={{ once: true }}
             data-aos="fade-right"
+            className="flex flex-col gap-4"
           >
-            <div className="space-y-8">
-              <div>
-                <h3 className="text-2xl font-bold text-[#315381] mb-4 font-[var(--font-space-grotesk)]">Let's Connect</h3>
-                <p className="text-[#CEE0F4] font-[var(--font-dm-sans)]">
-                  Feel free to reach out if you're looking for a developer, have a question, or just want to connect.
-                </p>
-              </div>
-              <div className="space-y-4">
-                {contactInfo.map((info, index) => (
-                  <motion.div
-                    key={info.title}
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.6, delay: index * 0.1 }}
-                    viewport={{ once: true }}
+            {contactInfo.map((info, index) => (
+              <motion.div
+                key={info.title}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: index * 0.1 }}
+                viewport={{ once: true }}
+                className="hairline-card p-6 flex items-center gap-4 group"
+              >
+                <span className="inline-flex items-center justify-center w-11 h-11 rounded-full border border-[#6ae4ff]/40 text-[#6ae4ff] shrink-0 group-hover:border-[#6ae4ff] transition-colors">
+                  <info.icon className="h-5 w-5" strokeWidth={2} />
+                </span>
+                <div className="flex flex-col">
+                  <span
+                    className="text-[12px] text-[#cdd0d6] uppercase tracking-wider mb-1"
+                    style={{ fontFamily: "var(--font-source-sans-pro)" }}
                   >
-                    <Card className="bg-[#315381] border-[#859FC0] hover:shadow-lg transition-shadow duration-300">
-                      <CardContent className="p-6">
-                        <div className="flex items-center space-x-4">
-                          <div className="text-[#CEE0F4]">{info.icon}</div>
-                          <div>
-                            <h4 className="font-semibold text-[#CEE0F4] font-[var(--font-space-grotesk)]">
-                              {info.title}
-                            </h4>
-                            <a
-                              href={info.href}
-                              className="text-[#859FC0] hover:text-[#CEE0F4] transition-colors duration-200 font-[var(--font-dm-sans)]"
-                            >
-                              {info.value}
-                            </a>
-                          </div>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  </motion.div>
-                ))}
+                    {info.title}
+                  </span>
+                  {info.href ? (
+                    <a
+                      href={info.href}
+                      className="text-[16px] sm:text-[18px] font-semibold text-white hover:text-[#6ae4ff] transition-colors tracking-[-0.036em]"
+                      style={{ fontFamily: "var(--font-lexend)" }}
+                    >
+                      {info.value}
+                    </a>
+                  ) : (
+                    <span
+                      className="text-[16px] sm:text-[18px] font-semibold text-white tracking-[-0.036em]"
+                      style={{ fontFamily: "var(--font-lexend)" }}
+                    >
+                      {info.value}
+                    </span>
+                  )}
+                </div>
+              </motion.div>
+            ))}
+
+            {/* Inline CTA pair */}
+            <div className="hairline-card p-6 flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between">
+              <div>
+                <div
+                  className="text-[18px] font-semibold text-white mb-1 tracking-[-0.036em]"
+                  style={{ fontFamily: "var(--font-lexend)" }}
+                >
+                  Prefer email?
+                </div>
+                <div
+                  className="text-[14px] text-[#cdd0d6]"
+                  style={{ fontFamily: "var(--font-lexend)" }}
+                >
+                  I reply within 24 hours.
+                </div>
               </div>
+              <a
+                href="mailto:anugerahfeliany@gmail.com"
+                className="inline-flex items-center gap-2 bg-white text-black rounded-[80px] px-5 py-2.5 text-[14px] font-semibold hover:bg-[#6ae4ff] transition-colors shrink-0"
+                style={{ fontFamily: "var(--font-lexend)" }}
+              >
+                Email me
+                <ArrowUpRight className="h-4 w-4" strokeWidth={2} />
+              </a>
             </div>
           </motion.div>
-          {/* Contact Form */}
+
+          {/* Contact form */}
           <motion.div
-            initial={{ opacity: 0, x: 50 }}
+            initial={{ opacity: 0, x: 40 }}
             whileInView={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.8 }}
             viewport={{ once: true }}
             data-aos="fade-left"
           >
-            <Card className="bg-[#315381] border-[#859FC0] shadow-lg">
-              <CardContent className="p-8">
-                <form onSubmit={handleSubmit} className="space-y-6">
-                  <div>
-                    <label
-                      htmlFor="name"
-                      className="block text-sm font-medium text-[#CEE0F4] mb-2 font-[var(--font-dm-sans)]"
-                    >
-                      Name
-                    </label>
-                    <Input
-                      type="text"
-                      id="name"
-                      name="name"
-                      value={formData.name}
-                      onChange={handleChange}
-                      required
-                      className="bg-[#CEE0F4] border-[#859FC0] focus:ring-[#315381] text-[#193060]"
-                      placeholder="Your name"
-                    />
-                  </div>
-                  <div>
-                    <label
-                      htmlFor="email"
-                      className="block text-sm font-medium text-[#CEE0F4] mb-2 font-[var(--font-dm-sans)]"
-                    >
-                      Email
-                    </label>
-                    <Input
-                      type="email"
-                      id="email"
-                      name="email"
-                      value={formData.email}
-                      onChange={handleChange}
-                      required
-                      className="bg-[#CEE0F4] border-[#859FC0] focus:ring-[#315381] text-[#193060]"
-                      placeholder="your.email@example.com"
-                    />
-                  </div>
-                  <div>
-                    <label
-                      htmlFor="message"
-                      className="block text-sm font-medium text-[#CEE0F4] mb-2 font-[var(--font-dm-sans)]"
-                    >
-                      Message
-                    </label>
-                    <Textarea
-                      id="message"
-                      name="message"
-                      value={formData.message}
-                      onChange={handleChange}
-                      required
-                      rows={5}
-                      className="bg-[#CEE0F4] border-[#859FC0] focus:ring-[#315381] resize-none text-[#193060]"
-                      placeholder="Tell me about your project or just say hello!"
-                    />
-                  </div>
-                  <Button
-                    type="submit"
-                    className="w-full bg-[#315381] hover:bg-[#859FC0] text-[#CEE0F4] font-[var(--font-dm-sans)]"
-                    size="lg"
+            <div className="hairline-card p-6 sm:p-8">
+              <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+                <div className="flex flex-col gap-2">
+                  <label
+                    htmlFor="name"
+                    className="text-[12px] uppercase tracking-wider text-[#cdd0d6]"
+                    style={{ fontFamily: "var(--font-source-sans-pro)" }}
                   >
-                    <Send className="h-4 w-4 mr-2" />
-                    Send Message
-                  </Button>
-                </form>
-              </CardContent>
-            </Card>
+                    Name
+                  </label>
+                  <input
+                    type="text"
+                    id="name"
+                    name="name"
+                    value={formData.name}
+                    onChange={handleChange}
+                    required
+                    placeholder="Your name"
+                    className={inputClass}
+                    style={{ fontFamily: "var(--font-lexend)" }}
+                  />
+                </div>
+
+                <div className="flex flex-col gap-2">
+                  <label
+                    htmlFor="email"
+                    className="text-[12px] uppercase tracking-wider text-[#cdd0d6]"
+                    style={{ fontFamily: "var(--font-source-sans-pro)" }}
+                  >
+                    Email
+                  </label>
+                  <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    value={formData.email}
+                    onChange={handleChange}
+                    required
+                    placeholder="your.email@example.com"
+                    className={inputClass}
+                    style={{ fontFamily: "var(--font-lexend)" }}
+                  />
+                </div>
+
+                <div className="flex flex-col gap-2">
+                  <label
+                    htmlFor="message"
+                    className="text-[12px] uppercase tracking-wider text-[#cdd0d6]"
+                    style={{ fontFamily: "var(--font-source-sans-pro)" }}
+                  >
+                    Message
+                  </label>
+                  <textarea
+                    id="message"
+                    name="message"
+                    value={formData.message}
+                    onChange={handleChange}
+                    required
+                    rows={5}
+                    placeholder="Tell me about your project or just say hello."
+                    className={`${inputClass} resize-none`}
+                    style={{ fontFamily: "var(--font-lexend)" }}
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  className="inline-flex items-center justify-center gap-2 bg-white text-black rounded-[80px] px-6 py-3 text-[14px] font-semibold hover:bg-[#6ae4ff] transition-colors duration-200"
+                  style={{ fontFamily: "var(--font-lexend)" }}
+                >
+                  <Send className="h-4 w-4" strokeWidth={2} />
+                  Send message
+                </button>
+              </form>
+            </div>
           </motion.div>
         </div>
       </div>

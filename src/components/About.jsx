@@ -13,6 +13,7 @@ import {
   Languages,
   Clock,
   Focus,
+  Download,
 } from "lucide-react"
 import AOS from "aos"
 
@@ -309,6 +310,26 @@ const About = () => {
           >
             View projects
             <ArrowUpRight className="h-4 w-4" strokeWidth={2} />
+          </a>
+          <a
+            href="/Resya Anugerah Feliany CV.pdf"
+            download
+            className="inline-flex items-center justify-center gap-2 rounded-[80px] px-6 py-3 text-[14px] font-semibold transition-all duration-200 w-full sm:w-auto border"
+            style={{
+              fontFamily: "var(--font-lexend)",
+              backgroundColor: "transparent",
+              color: "#6ae4ff",
+              borderColor: "#6ae4ff",
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.backgroundColor = "rgba(106,228,255,0.1)"
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.backgroundColor = "transparent"
+            }}
+          >
+            Download CV
+            <Download className="h-4 w-4" strokeWidth={2} />
           </a>
           <a
             href="#contact"

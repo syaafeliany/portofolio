@@ -1,263 +1,313 @@
 "use client"
 
-import { useEffect, useState, useRef } from "react"
-import { motion } from "framer-motion"
-import { Award, BadgeCheck, Calendar, Sparkles } from "lucide-react"
-import AOS from "aos"
+import { useCallback, useEffect, useRef, useState } from "react"
+import { motion, useScroll, useTransform } from "framer-motion"
+import { ExternalLink } from "lucide-react"
+import Modal from "./ui/Modal"
+import Reveal from "./Reveal"
+import useReducedMotionSafe from "@/hooks/useReducedMotionSafe"
 
-const certifications = [
+const certificates = [
+  {
+    name: "IBM Granite Models for Software Development",
+    issuer: "IBM SkillsBuild",
+    date: "Oct 2025",
+    file: "/certificate/ibm-granite-models.pdf",
+    type: "pdf",
+  },
   {
     name: "Code Generation and Optimization Using IBM Granite",
     issuer: "IBM SkillsBuild",
     date: "Oct 2025",
-    image: "/certificate/ibm-granite-codegen.pdf",
+    file: "/certificate/ibm-granite-codegen.pdf",
+    type: "pdf",
   },
   {
     name: "Use Generative AI for Software Development",
     issuer: "IBM SkillsBuild",
     date: "Oct 2025",
-    image: "/certificate/ibm-genai-software-dev.pdf",
-  },
-  {
-    name: "IBM Granite Models for Software Development",
-    issuer: "IBM SkillsBuild",
-    date: "Oct 2025",
-    image: "/certificate/ibm-granite-models.pdf",
-  },
-  {
-    name: "Making Design System (Figma for UI/UX Design)",
-    issuer: "MySkill",
-    date: "Feb 2025",
-    image: "/certificate/myskill-design-system.pdf",
-  },
-  {
-    name: "Python Fundamental for Data Science",
-    issuer: "DQLab",
-    date: "Jan 2025",
-    image: "/certificate/dqlab-python-fundamental.pdf",
+    file: "/certificate/ibm-genai-software-dev.pdf",
+    type: "pdf",
   },
   {
     name: "Guide to Learn Python with AI",
     issuer: "DQLab",
     date: "Jan 2025",
-    image: "/certificate/dqlab-python-ai.pdf",
+    file: "/certificate/dqlab-python-ai.pdf",
+    type: "pdf",
+  },
+  {
+    name: "Digital Innovation Bootcamp 2026 — Safety Hazard",
+    issuer: "Mattel PTMI",
+    date: "2026",
+    file: "/certificate/ptmi sertif.jpeg",
+    type: "image",
+  },
+  {
+    name: "Python Fundamental for Data Science",
+    issuer: "DQLab",
+    date: "Jan 2025",
+    file: "/certificate/dqlab-python-fundamental.pdf",
+    type: "pdf",
+  },
+  {
+    name: "Making Design System (Figma for UI/UX Design)",
+    issuer: "MySkill",
+    date: "Feb 2025",
+    file: "/certificate/myskill-design-system.pdf",
+    type: "pdf",
   },
   {
     name: "AI Fundamentals",
     issuer: "Coursera",
     date: "",
-    image: "/certificate/coursera-ai-fundamentals.pdf",
+    file: "/certificate/coursera-ai-fundamentals.pdf",
+    type: "pdf",
   },
 ]
 
-// Generic fallback SVG (data URI) jika PDF tidak ditemukan
-const FALLBACK_THUMB =
-  "data:image/svg+xml;utf8," +
-  encodeURIComponent(
-    `<svg xmlns='http://www.w3.org/2000/svg' width='800' height='600' viewBox='0 0 800 600'><rect width='800' height='600' fill='#202a3e'/><rect x='24' y='24' width='752' height='552' fill='none' stroke='#000000' stroke-width='2' rx='12'/><text x='400' y='300' font-family='Lexend, Segoe UI, sans-serif' font-size='28' font-weight='700' fill='#6ae4ff' text-anchor='middle'>Certificate</text><text x='400' y='340' font-family='Source Sans Pro, Segoe UI, sans-serif' font-size='15' fill='#cdd0d6' text-anchor='middle' letter-spacing='2'>PREVIEW UNAVAILABLE</text></svg>`
-  )
-
-function CertThumb({ src, alt }) {
+function PdfPreview({ src, alt, scale = 1, lazy = true, className = "" }) {
+  const wrapRef = useRef(null)
   const canvasRef = useRef(null)
-  const [error, setError] = useState(false)
+  const [visible, setVisible] = useState(false)
+  const [failed, setFailed] = useState(false)
 
   useEffect(() => {
+    if (!lazy) {
+      // Defer one tick so React strict-mode's double effect cannot start two
+      // renders on the same canvas at once (which leaves the modal blank).
+      const timer = window.setTimeout(() => setVisible(true), 0)
+      return () => window.clearTimeout(timer)
+    }
+
+    const element = wrapRef.current
+    if (!element) return
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setVisible(true)
+          observer.disconnect()
+        }
+      },
+      { rootMargin: "300px" }
+    )
+
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [lazy])
+
+  useEffect(() => {
+    if (!visible) return
+
     let cancelled = false
+
     async function renderPdf() {
       try {
         const pdfjs = await import("pdfjs-dist/build/pdf.mjs")
-        // Set worker path (CDN matching installed version)
-        pdfjs.GlobalWorkerOptions.workerSrc = `https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs`
+        pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs"
+
         const loadingTask = pdfjs.getDocument(src)
         const pdf = await loadingTask.promise
-        const page = await pdf.getPage(1)
-        const canvas = canvasRef.current
-        if (!canvas || cancelled) return
-        const ctx = canvas.getContext("2d")
-        // Render at 1.4x scale for crispness
-        const scale = 1.4
-        const viewport = page.getViewport({ scale })
-        canvas.width = viewport.width
-        canvas.height = viewport.height
-        await page.render({ canvasContext: ctx, viewport }).promise
-      } catch (e) {
-        if (!cancelled) setError(true)
+
+        try {
+          const page = await pdf.getPage(1)
+          const canvas = canvasRef.current
+          if (!canvas || cancelled) return
+
+          await new Promise((resolve) => window.setTimeout(resolve, 0))
+          if (cancelled) return
+
+          const dpr = Math.min(window.devicePixelRatio || 1, 1.5)
+          const viewport = page.getViewport({ scale: scale * dpr })
+          canvas.width = Math.floor(viewport.width)
+          canvas.height = Math.floor(viewport.height)
+
+          const context = canvas.getContext("2d")
+          await page.render({ canvasContext: context, viewport }).promise
+        } finally {
+          pdf.destroy()
+        }
+      } catch {
+        if (!cancelled) setFailed(true)
       }
     }
+
     renderPdf()
+
     return () => {
       cancelled = true
     }
-  }, [src])
-
-  if (error) {
-    return (
-      <img
-        src={FALLBACK_THUMB}
-        alt={alt}
-        className="w-full h-full object-cover"
-      />
-    )
-  }
+  }, [visible, src, scale])
 
   return (
-    <canvas
-      ref={canvasRef}
-      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-    />
+    <div ref={wrapRef} className={`cert-thumb ${className}`}>
+      {failed ? (
+        <span className="px-4 text-center text-xs font-medium text-[#47073C]/60">
+          Preview unavailable
+        </span>
+      ) : (
+        <canvas ref={canvasRef} role="img" aria-label={alt} />
+      )}
+    </div>
   )
 }
 
-const Certifications = () => {
+function CertModal({ certificate, onClose }) {
+  const [active, setActive] = useState(null)
+
   useEffect(() => {
-    AOS.init({
-      duration: 1000,
-      once: true,
-      easing: "ease-out-cubic",
-    })
-  }, [])
+    if (certificate) setActive(certificate)
+  }, [certificate])
 
   return (
-    <section
-      id="certifications"
-      className="relative py-[80px] bg-[#17202e] overflow-hidden"
-    >
-      <div className="absolute bottom-0 left-[-20%] w-[60vw] h-[50vh] bg-horizon-glow opacity-12 blur-[120px] pointer-events-none" aria-hidden="true" />
-
-      <div className="relative mx-auto max-w-[1440px] w-full px-5 sm:px-8 lg:px-12">
-        {/* Section heading */}
-        <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          viewport={{ once: true }}
-          className="mb-12 max-w-[680px]"
-        >
-          <div className="inline-flex items-center gap-2 mb-5">
-            <Award className="h-4 w-4 text-[#6ae4ff]" strokeWidth={2} />
-            <span
-              className="text-[12px] uppercase tracking-wider text-[#6ae4ff]"
-              style={{ fontFamily: "var(--font-source-sans-pro)" }}
-            >
-              Certifications
-            </span>
-          </div>
-          <h2
-            className="text-[28px] sm:text-[36px] lg:text-[56px] font-bold text-white tracking-[-0.036em] leading-[1.2] mb-5"
-            style={{ fontFamily: "var(--font-lexend)" }}
+    <Modal open={!!certificate} onClose={onClose} labelledBy="cert-modal-title">
+      {active && (
+        <div className="p-4 sm:p-6">
+          <h3
+            id="cert-modal-title"
+            className="pr-12 text-lg font-semibold leading-tight text-[#47073C] sm:text-xl"
           >
-            Credentials backed by{" "}
-            <span className="text-[#6ae4ff]">verifiable proof</span>.
-          </h2>
-          <p
-            className="text-[16px] sm:text-[18px] text-[#cdd0d6] leading-[1.57] tracking-[-0.036em]"
-            style={{ fontFamily: "var(--font-lexend)" }}
-          >
-            Professional certifications and courses completed to sharpen my
-            skills in AI, software development, and design.
+            {active.name}
+          </h3>
+          <p className="mt-1 text-sm text-[#47073C]/70">
+            {active.issuer}
+            {active.date ? ` · ${active.date}` : ""}
           </p>
-        </motion.div>
 
-        {/* Certification grid — 4 columns, 2 rows */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {certifications.map((cert, index) => (
-            <motion.div
-              key={cert.name}
-              initial={{ opacity: 0, y: 40 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: index * 0.08 }}
-              viewport={{ once: true }}
-              data-aos="fade-up"
-              data-aos-delay={index * 80}
-              className="hairline-card overflow-hidden flex flex-col group"
-            >
-              {/* Certificate thumbnail */}
-              <div className="relative overflow-hidden border-b border-black/60">
-                <div className="aspect-[4/3] w-full overflow-hidden bg-[#17202e]">
-                  <CertThumb src={cert.image} alt={cert.name} />
-                </div>
-                <span className="absolute top-3 left-3 inline-flex items-center justify-center w-8 h-8 rounded-full border border-[#6ae4ff]/50 bg-[#17202e]/70 backdrop-blur-sm text-[#6ae4ff]">
-                  <BadgeCheck className="h-4 w-4" strokeWidth={2} />
-                </span>
-                {cert.date && (
-                  <span
-                    className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-[80px] bg-[#17202e]/70 backdrop-blur-sm px-2.5 py-1 text-[11px] text-[#cdd0d6]"
-                    style={{ fontFamily: "var(--font-source-sans-pro)" }}
-                  >
-                    <Calendar className="h-3 w-3 text-[#6ae4ff]" strokeWidth={2} />
-                    {cert.date}
-                  </span>
-                )}
-              </div>
-
-              <div className="p-5 flex flex-col flex-grow">
-                <h3
-                  className="text-[15px] sm:text-[16px] font-semibold text-white mb-3 tracking-[-0.02em] leading-[1.4] flex-grow"
-                  style={{ fontFamily: "var(--font-lexend)" }}
-                >
-                  {cert.name}
-                </h3>
-
-                {/* Issuer chain badge */}
-                <div className="flex items-center gap-2">
-                  <span
-                    className="inline-flex items-center gap-1.5 rounded-[80px] border border-[#6ae4ff]/40 bg-transparent px-3 py-1 text-[12px] text-[#6ae4ff]"
-                    style={{ fontFamily: "var(--font-source-sans-pro)" }}
-                  >
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#6ae4ff]" />
-                    {cert.issuer}
-                  </span>
-                </div>
-              </div>
-            </motion.div>
-          ))}
-
-          {/* Placeholder tile — completes the 4x2 grid */}
-          <motion.div
-            initial={{ opacity: 0, y: 40 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: certifications.length * 0.08 }}
-            viewport={{ once: true }}
-            data-aos="fade-up"
-            data-aos-delay={certifications.length * 80}
-            className="hairline-card p-5 flex flex-col items-center justify-center text-center min-h-[220px]"
-          >
-            <span className="inline-flex items-center justify-center w-9 h-9 rounded-full border border-[#6ae4ff]/40 text-[#6ae4ff] mb-4">
-              <Sparkles className="h-4 w-4" strokeWidth={2} />
-            </span>
-            <h3
-              className="text-[14px] font-semibold text-white mb-1 tracking-[-0.02em] leading-[1.4]"
-              style={{ fontFamily: "var(--font-lexend)" }}
-            >
-              More in progress
-            </h3>
-            <p
-              className="text-[12px] text-[#cdd0d6]"
-              style={{ fontFamily: "var(--font-source-sans-pro)" }}
-            >
-              Continuously learning
-            </p>
-          </motion.div>
-        </div>
-
-        {/* Footer note */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          viewport={{ once: true }}
-          className="flex justify-center mt-12"
-        >
-          <div className="inline-flex items-center gap-2 text-[14px] text-[#cdd0d6]">
-            <Sparkles className="h-4 w-4 text-[#6ae4ff]" strokeWidth={2} />
-            <span style={{ fontFamily: "var(--font-lexend)" }}>
-              Continuously learning — more in progress.
-            </span>
+          <div className="mt-4 overflow-hidden rounded-xl border border-[#47073C]/10 bg-white">
+            {active.type === "image" ? (
+              <img
+                src={active.file}
+                alt={active.name}
+                className="mx-auto max-h-[65vh] w-auto max-w-full object-contain"
+              />
+            ) : (
+              <PdfPreview
+                src={active.file}
+                alt={active.name}
+                scale={2}
+                lazy={false}
+                className="max-h-[65vh] w-full"
+              />
+            )}
           </div>
-        </motion.div>
-      </div>
-    </section>
+
+          <div className="mt-4 flex justify-end">
+            <a
+              href={active.file}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-full bg-[#47073C] px-5 py-2.5 text-sm font-semibold text-[#EFE9E7] transition hover:bg-[#5A174E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#47073C] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F8F4F2]"
+            >
+              Open file
+              <ExternalLink className="h-4 w-4" />
+            </a>
+          </div>
+        </div>
+      )}
+    </Modal>
   )
 }
 
-export default Certifications
+export default function Certifications() {
+  const [selected, setSelected] = useState(null)
+  const closeModal = useCallback(() => setSelected(null), [])
+  const reduce = useReducedMotionSafe()
+  const galleryRef = useRef(null)
+  const { scrollYProgress } = useScroll({
+    target: galleryRef,
+    offset: ["start start", "end end"],
+  })
+
+  return (
+    <div className="mt-20">
+      <Reveal>
+        <span className="inline-flex rounded-full bg-[#B6DEE8] px-6 py-3 text-[17px] font-semibold text-[#47073C] shadow-[0_12px_30px_rgba(26,2,22,0.18)] ring-1 ring-[#47073C]/25 sm:text-[19px]">
+          Certifications &amp; Achievements
+        </span>
+      </Reveal>
+
+      <div ref={galleryRef} className="certificates-stage mt-8">
+        <div className="certificates-grid relative min-h-[1100px]">
+        {certificates.map((certificate, index) => {
+          const enterStart = (index / certificates.length) * 0.82
+          const enterEnd = enterStart + 0.07
+          const progress = useTransform(scrollYProgress, [enterStart, enterEnd], [0, 1])
+          const opacity = useTransform(scrollYProgress, [enterStart, enterEnd, 1], [0, 1, 1])
+          
+          const scatterOffsets = [
+            { x: 0, y: 0 },
+            { x: 12, y: -15 },
+            { x: -8, y: 8 },
+            { x: 18, y: -5 },
+            { x: -14, y: 12 },
+            { x: 6, y: -10 },
+            { x: -20, y: 6 },
+            { x: 10, y: -8 },
+          ]
+          const scatter = scatterOffsets[index] || { x: 0, y: 0 }
+          const x = useTransform(progress, [0, 1], [index % 2 === 0 ? -360 : 360, scatter.x])
+          const y = useTransform(progress, [0, 1], [-480, scatter.y])
+          const rotate = useTransform(progress, [0, 1], [index % 2 === 0 ? -22 : 22, 0])
+          
+          return (
+          <motion.div
+            key={certificate.file}
+            style={
+              reduce
+                ? undefined
+                : {
+                    opacity,
+                    x,
+                    y,
+                    rotate,
+                    position: "absolute",
+                    inset: 0,
+                    width: "100%",
+                    display: "flex",
+                    justifyContent: "center",
+                    alignItems: "flex-start",
+                    paddingTop: "2rem",
+                  }
+            }
+          >
+            <button
+              type="button"
+              onClick={() => setSelected(certificate)}
+              className="cert-card group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#47073C] focus-visible:ring-offset-2 focus-visible:ring-offset-[#B6DEE8]"
+              aria-label={`Open certificate ${certificate.name}`}
+            >
+              {certificate.type === "image" ? (
+                <div className="cert-thumb">
+                  <img
+                    src={certificate.file}
+                    alt={certificate.name}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
+              ) : (
+                <PdfPreview src={certificate.file} alt={certificate.name} />
+              )}
+
+              <div className="px-2 pb-2 pt-3">
+                <p className="text-[13px] font-semibold leading-5 text-[#47073C]">
+                  {certificate.name}
+                </p>
+                <p className="mt-1 text-[11px] text-[#47073C]/65">
+                  {certificate.issuer}
+                  {certificate.date ? ` · ${certificate.date}` : ""}
+                </p>
+              </div>
+            </button>
+          </motion.div>
+          )
+        })}
+        </div>
+      </div>
+
+      <CertModal certificate={selected} onClose={closeModal} />
+    </div>
+  )
+}

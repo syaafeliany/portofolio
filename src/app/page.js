@@ -1,21 +1,21 @@
-"use client"
-
 import Header from "@/components/Header"
+import DenimIntro from "@/components/DenimIntro"
 import MainHome from "@/components/Home"
 import About from "@/components/About"
-import Certifications from "@/components/Certifications"
 import Projects from "@/components/Projects"
+import Experience from "@/components/Experience"
 import Contact from "@/components/Contact"
 import Footer from "@/components/Footer"
 
 export default function Home() {
   return (
-    <main className="min-h-screen">
+    <main id="main" className="min-h-screen overflow-x-clip">
+      <DenimIntro />
       <Header />
       <MainHome />
       <About />
-      <Certifications />
       <Projects />
+      <Experience />
       <Contact />
       <Footer />
     </main>
